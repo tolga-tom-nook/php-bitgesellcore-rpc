@@ -1,204 +1,67 @@
-## bgld
+# php-bitgesellcore-rpc
 
-<img src="Icon.png" style="height: 60px;"/>
-
-A Golang client library wrapping the BGLd JSON RPC API for Bitgesell blockchain network.
-
+PHP JSON-RPC client for Bitgesell Core, based on Guzzle.
 
 ## Installation
 
-```sh
-$ go get https://github.com/naftalimurgor/go-bgld
+```bash
+composer require naftalimurgor/php-bitgesellcore-rpc
 ```
 
+## Basic usage
 
-## Usage
-----
-```go
-	package main
+```php
+<?php
 
-	import (
-		"github.com/naftalimurgor/go-bgld"
-		"log"
-	)
+use naftalimurgor\Bitgesell\Client;
 
-	const (
-		SERVER_HOST        = "You server host"
-		SERVER_PORT        = port (int)
-		USER               = "user"
-		PASSWD             = "passwd"
-		USESSL             = false
-		WALLET_PASSPHRASE  = "WalletPassphrase"
-	)
+$client = new Client([
+    'scheme' => 'http',
+    'host' => '127.0.0.1',
+    'port' => 8332,
+    'user' => 'rpcuser',
+    'password' => 'rpcpassword',
+]);
 
-	func main() {
-		bgl, err := bgld.New(SERVER_HOST, SERVER_PORT, USER, PASSWD, USESSL)
-		if err != nil {
-			log.Fatalln(err)
-		}
+$info = $client->request('getblockchaininfo');
 
-		//walletpassphrase
-		err = bgl.WalletPassphrase(WALLET_PASSPHRASE, 3600)
-		log.Println(err)
-
-		// backupwallet
-		err = bgl.BackupWallet("/tmp/wallet.dat")
-		log.Println(err)
-
-
-		// dumpprivkey
-		privKey, err := bgl.DumpPrivKey("1KU5DX7jKECLxh1nYhmQ7CahY7GMNMVLP3")
-		log.Println(err, privKey)
-
-	}
-```
-	
-Mores examples in example.go (in examples folder) 
-
-## Documentation
-
-Click on the button below to access the full documentation:
-
-[![GoDoc](https://godoc.org/github.com/naftalimurgor/go-bgld?status.png)](https://godoc.org/github.com/naftalimurgor/go-bgld)	
-
-
-
-## Unit tests
-[![Build Status](https://travis-ci.org/Toorop/go-bitcoind.svg)](https://travis-ci.org/toorop/go-bitcoind)
-
-More than 100 unit tests are made.
-
-To run tests:
-
-	$ go get github.com/onsi/ginkgo/ginkgo
-	$ go get github.com/onsi/gomega
-	$ ginkgo
-
-	Running Suite: BGLd Suite	
-	=============================
-	Random Seed: 1401120770
-	Will run 112 of 112 specs
-
-	•••••••••••••••••••••••••••••••••••
-	Ran 112 of 112 Specs in 0.001 seconds
-	SUCCESS! -- 112 Passed | 0 Failed | 0 Pending | 0 Skipped PASS
-
-	Ginkgo ran in 10.856335553s
-	Test Suite Passed
- 
-
-
-
-Todo
------
-* GetBlockTemplate
-* sendrawtransaction
-* signrawtransaction
-* submitblock
-
-##### Note on SSL support 
-
-Note on ssl support : bgld library doesn't verify the server's certificate chain. That means that it accepts any certificate presented by the server and any host name in that certificate. In this mode, TLS is susceptible to man-in-the-middle attacks.
-
-## bgld
-
-<img src="Icon.png" style="height: 60px;"/>
-
-A Golang client library wrapping the BGLd JSON RPC API for Bitgesell blockchain network.
-
-
-## Installation
-
-```sh
-$ go get https://github.com/naftalimurgor/go-bgld
+print_r($info->result());
 ```
 
+A DSN string can also be used:
 
-## Usage
-----
-```go
-	package main
-
-	import (
-		"github.com/naftalimurgor/go-bgld"
-		"log"
-	)
-
-	const (
-		SERVER_HOST        = "You server host"
-		SERVER_PORT        = port (int)
-		USER               = "user"
-		PASSWD             = "passwd"
-		USESSL             = false
-		WALLET_PASSPHRASE  = "WalletPassphrase"
-	)
-
-	func main() {
-		bgl, err := bgld.New(SERVER_HOST, SERVER_PORT, USER, PASSWD, USESSL)
-		if err != nil {
-			log.Fatalln(err)
-		}
-
-		//walletpassphrase
-		err = bgl.WalletPassphrase(WALLET_PASSPHRASE, 3600)
-		log.Println(err)
-
-		// backupwallet
-		err = bgl.BackupWallet("/tmp/wallet.dat")
-		log.Println(err)
-
-
-		// dumpprivkey
-		privKey, err := bgl.DumpPrivKey("1KU5DX7jKECLxh1nYhmQ7CahY7GMNMVLP3")
-		log.Println(err, privKey)
-
-	}
+```php
+$client = new Client('http://rpcuser:rpcpassword@127.0.0.1:8332');
 ```
-	
-Mores examples in example.go (in examples folder) 
 
-## Documentation
+## Wallet-scoped requests
 
-Click on the button below to access the full documentation:
+```php
+$response = $client
+    ->wallet('default')
+    ->request('getwalletinfo');
+```
 
-[![GoDoc](https://godoc.org/github.com/naftalimurgor/go-bgld?status.png)](https://godoc.org/github.com/naftalimurgor/go-bgld)	
+## Async requests
 
+```php
+$client->requestAsync('getblockcount', [], function ($response) {
+    echo $response->result();
+});
 
+$client->wait();
+```
 
-## Unit tests
-[![Build Status](https://travis-ci.org/Toorop/go-bitcoind.svg)](https://travis-ci.org/toorop/go-bitcoind)
+## Tests
 
-More than 100 unit tests are made.
+Install development dependencies, then run PHPUnit:
 
-To run tests:
+```bash
+composer install
+vendor/bin/phpunit
+```
 
-	$ go get github.com/onsi/ginkgo/ginkgo
-	$ go get github.com/onsi/gomega
-	$ ginkgo
+## Notes
 
-	Running Suite: BGLd Suite	
-	=============================
-	Random Seed: 1401120770
-	Will run 112 of 112 specs
-
-	•••••••••••••••••••••••••••••••••••
-	Ran 112 of 112 Specs in 0.001 seconds
-	SUCCESS! -- 112 Passed | 0 Failed | 0 Pending | 0 Skipped PASS
-
-	Ginkgo ran in 10.856335553s
-	Test Suite Passed
- 
-
-
-
-Todo
------
-* GetBlockTemplate
-* sendrawtransaction
-* signrawtransaction
-* submitblock
-
-##### Note on SSL support 
-
-Note on ssl support : bgld library doesn't verify the server's certificate chain. That means that it accepts any certificate presented by the server and any host name in that certificate. In this mode, TLS is susceptible to man-in-the-middle attacks.
-
+- This package targets Bitgesell Core JSON-RPC endpoints.
+- The Composer package metadata and PSR-4 namespaces are aligned to `naftalimurgor\\Bitgesell`.

@@ -28,7 +28,7 @@ class Client
     /**
      * Client configuration.
      *
-     * @var \Denpa\Bitcoin\Config
+     * @var \naftalimurgor\Bitgesell\Config
      */
     protected $config;
 
@@ -94,7 +94,7 @@ class Client
     /**
      * Gets client config.
      *
-     * @return \Denpa\Bitcoin\Config
+     * @return \naftalimurgor\Bitgesell\Config
      */
     public function getConfig(): Config
     {
@@ -236,7 +236,7 @@ class Client
      */
     protected function getConfigProvider(): string
     {
-        return 'Denpa\\Bitcoin\\Config';
+        return 'naftalimurgor\\Bitgesell\\Config';
     }
 
     /**
@@ -246,7 +246,7 @@ class Client
      */
     protected function getResponseHandler(): string
     {
-        return 'naftalimurgor\\Bitgesell\\Responses\\BitgeselldResponse';
+        return 'naftalimurgor\\Bitgesell\\Responses\\BitcoindResponse';
     }
 
     /**
